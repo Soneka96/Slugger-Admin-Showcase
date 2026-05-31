@@ -7,6 +7,19 @@ Shipping a license-gated desktop app means either standing up an auth server, co
 
 > Source is private — DM me for read access.
 
+## Download
+
+**[Slugger Admin v0.2.0 — Windows installer](https://github.com/Soneka96/Slugger-Admin-Showcase/releases/tag/v0.2.0)**
+
+To try it yourself:
+1. Download and run the installer
+2. Generate an Ed25519 key pair:
+   ```
+   openssl genpkey -algorithm ed25519 -out slugger-private.pem
+   ```
+3. Open Slugger Admin → click **Load key file…** → pick `slugger-private.pem`
+4. Enter an email and expiry date → click **Generate**
+
 ## What it does
 
 To issue a license: enter the customer's email and an expiry date, click **Generate**. The app produces a signed JWT activation code. Click **Save activation file** to write a formatted `.md` file the customer follows step by step — they enter their email and code into Slugger's activation screen and they're done.
@@ -87,4 +100,4 @@ it('rejects an invalid PEM', async () => {
 
 ## Status
 
-v0.2.0 — shipped and in active use.
+[v0.2.0](https://github.com/Soneka96/Slugger-Admin-Showcase/releases/tag/v0.2.0) — shipped and in active use.
