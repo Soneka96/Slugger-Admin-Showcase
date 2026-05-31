@@ -44,9 +44,46 @@ Customers shouldn't have to handle a raw `eyJ...` string and figure out where to
 
 *Coming soon — screen recording in progress.*
 
-## Test sample
+## Code sample
 
-*Coming soon — public Gist of `buildActivationMarkdown.test.ts`.*
+The core signing function — pure async, no side effects, fully testable:
+
+```typescript
+import { SignJWT, importPKCS8 } from 'jose'
+
+export async function generateLicense({ email, expiresAt, privateKeyPem }: GenerateLicenseParams): Promise<string> {
+  const privateKey = await importPKCS8(privateKeyPem, 'EdDSA')
+
+  return new SignJWT({ tier: 'pro' as const, features: [] as string[] })
+    .setProtectedHeader({ alg: 'EdDSA' })
+    .setSubject(email.toLowerCase().trim())
+    .setAudience('slugger')
+    .setExpirationTime(expiresAt)
+    .sign(privateKey)
+}
+```
+
+Tests verify the full JWT payload — algorithm, audience, subject normalisation, expiry, and rejection of invalid keys:
+
+```typescript
+it('sets aud to slugger', async () => {
+  const token = await generateLicense({ email: EMAIL, expiresAt: EXPIRY, privateKeyPem })
+  const { payload } = await jwtVerify(token, publicKeyRaw, { audience: 'slugger' })
+  expect(payload.aud).toBe('slugger')
+})
+
+it('lowercases the email', async () => {
+  const token = await generateLicense({ email: 'USER@EXAMPLE.COM', expiresAt: EXPIRY, privateKeyPem })
+  const { payload } = await jwtVerify(token, publicKeyRaw, { audience: 'slugger' })
+  expect(payload.sub).toBe('user@example.com')
+})
+
+it('rejects an invalid PEM', async () => {
+  await expect(
+    generateLicense({ email: EMAIL, expiresAt: EXPIRY, privateKeyPem: 'not-a-pem' })
+  ).rejects.toThrow()
+})
+```
 
 ## Status
 
